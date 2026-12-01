@@ -434,38 +434,6 @@
       transform: translateY(-2px);
     }
 
-    /* Local Preview Active Banner */
-    .preview-status-bar {
-      display: none;
-      max-width: 600px;
-      margin: 1.2rem auto 0;
-      padding: 0.65rem 1rem;
-      border-radius: var(--radius-sm);
-      background-color: rgba(12, 21, 40, 0.9);
-      border: 1px solid var(--border-gold);
-      font-size: 0.8rem;
-      color: var(--text-secondary);
-      align-items: center;
-      justify-content: space-between;
-      gap: 0.75rem;
-    }
-
-    .preview-status-bar.visible {
-      display: flex;
-    }
-
-    .btn-reset-preview {
-      padding: 0.34rem 0.78rem;
-      border-radius: var(--radius-pill);
-      border: 1px solid var(--border-gold);
-      background-color: var(--gold-tint);
-      color: var(--gold-light);
-      font-size: 0.75rem;
-      font-weight: 600;
-      cursor: pointer;
-      white-space: nowrap;
-    }
-
     /* ==========================================================================
        STICKY CATEGORY FILTER BAR
        ========================================================================== */
@@ -1385,38 +1353,6 @@
       font-size: 1.1rem;
       font-weight: 600;
       color: var(--gold-light);
-      margin-bottom: 1.4rem;
-    }
-
-    .owner-tool-wrap {
-      padding-top: 1.15rem;
-      border-top: 1px dashed rgba(223, 185, 115, 0.22);
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: center;
-      gap: 0.5rem;
-    }
-
-    .btn-owner-preview {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.4rem;
-      padding: 0.44rem 0.92rem;
-      border-radius: var(--radius-pill);
-      border: 1px solid var(--border-subtle);
-      background-color: var(--bg-card);
-      color: var(--text-secondary);
-      font-family: var(--font-sans);
-      font-size: 0.74rem;
-      font-weight: 500;
-      cursor: pointer;
-      transition: all 0.2s ease;
-    }
-
-    .btn-owner-preview:hover {
-      border-color: var(--gold-accent);
-      color: var(--gold-light);
     }
 
     /* Toast Notification */
@@ -1597,12 +1533,6 @@
             <span>Salin Link Galeri</span>
           </button>
         </div>
-
-        <!-- Status bar when local preview mode is active -->
-        <div class="preview-status-bar" id="previewStatusBar" role="status">
-          <span id="previewStatusText">Pratinjau dari folder lokal aktif.</span>
-          <button type="button" class="btn-reset-preview" id="resetPreviewBtn">Kembali ke Foto Web</button>
-        </div>
       </header>
     </div>
   </div>
@@ -1769,27 +1699,6 @@
         >klik di sini untuk membuka folder HD</a>.
       </p>
       <p class="footer-credit">Kevin Halomoan Pakpahan &bull; S1 Teknik Geofisika ITERA</p>
-
-      <div class="owner-tool-wrap">
-        <button type="button" class="btn-owner-preview" id="ownerFolderBtn" title="Pilih folder foto dari laptop/HP buat cek tampilan dulu">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path>
-          </svg>
-          <span>Tes Buka Folder dari Laptop/HP</span>
-        </button>
-
-        <button type="button" class="btn-owner-preview" id="ownerMusicBtn" title="Pilih file lagu .mp3 dari laptop/HP">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M9 18V5l12-2v13"></path>
-            <circle cx="6" cy="18" r="3"></circle>
-            <circle cx="18" cy="16" r="3"></circle>
-          </svg>
-          <span>Tes Lagu (.mp3)</span>
-        </button>
-
-        <input type="file" id="folderInput" webkitdirectory directory multiple hidden />
-        <input type="file" id="musicInput" accept="audio/*" hidden />
-      </div>
     </div>
   </footer>
 
@@ -1869,8 +1778,6 @@
     let progressRaf = null;
     let slideStart = 0;
     let kenBurnsVariant = 0;
-    let localObjectUrls = [];
-    let previewMusicUrl = "";
     let toastTimeout = null;
     let userPausedMusic = false;
 
@@ -1878,9 +1785,6 @@
     const totalCounterLabel = document.getElementById("totalCounterLabel");
     const shareLinkBtn = document.getElementById("shareLinkBtn");
     const heroSlideshowBtn = document.getElementById("heroSlideshowBtn");
-    const previewStatusBar = document.getElementById("previewStatusBar");
-    const previewStatusText = document.getElementById("previewStatusText");
-    const resetPreviewBtn = document.getElementById("resetPreviewBtn");
     const filterContainer = document.getElementById("filterContainer");
     const galleryMain = document.getElementById("galleryMain");
     const toastEl = document.getElementById("toast");
@@ -1911,12 +1815,6 @@
     const lbFallbackPath = document.getElementById("lbFallbackPath");
     const lbPrevBtn = document.getElementById("lbPrevBtn");
     const lbNextBtn = document.getElementById("lbNextBtn");
-
-    // Elemen Pratinjau Lokal
-    const ownerFolderBtn = document.getElementById("ownerFolderBtn");
-    const ownerMusicBtn = document.getElementById("ownerMusicBtn");
-    const folderInput = document.getElementById("folderInput");
-    const musicInput = document.getElementById("musicInput");
 
     /**
      * Inisialisasi Partikel Emas & Bintang Halus
@@ -1972,7 +1870,7 @@
      */
     function applyMusicSource() {
       musicTitleDisplay.textContent = GALLERY_CONFIG.musicTitle || "Lagu Kenangan";
-      bgMusic.src = previewMusicUrl || GALLERY_CONFIG.musicFile;
+      bgMusic.src = GALLERY_CONFIG.musicFile;
     }
 
     function updateMusicUI(isPlaying) {
@@ -2545,107 +2443,6 @@
         else prevPhoto();
       }
     }, { passive: true });
-
-    /**
-     * ========================================================================
-     * MODE PRATINJAU LOKAL (PILIH FOLDER FOTO & LAGU .MP3)
-     * ========================================================================
-     */
-    ownerFolderBtn.addEventListener("click", () => folderInput.click());
-    ownerMusicBtn.addEventListener("click", () => musicInput.click());
-
-    function clearLocalUrls() {
-      localObjectUrls.forEach((u) => URL.revokeObjectURL(u));
-      localObjectUrls = [];
-    }
-
-    folderInput.addEventListener("change", (e) => {
-      const files = Array.from(e.target.files || []).filter((f) => f.type.startsWith("image/"));
-      if (!files.length) return;
-
-      clearLocalUrls();
-      const grouped = {};
-      GALLERY_CONFIG.categories.forEach((c) => { grouped[c.id] = []; });
-
-      files.forEach((file) => {
-        const relPath = (file.webkitRelativePath || file.name).replace(/\\/g, "/").toLowerCase();
-        const matchedCat = GALLERY_CONFIG.categories.find((c) => relPath.includes(c.folder.toLowerCase()));
-        if (matchedCat) {
-          grouped[matchedCat.id].push(file);
-        }
-      });
-
-      const updated = [];
-      let matchedCount = 0;
-
-      GALLERY_CONFIG.categories.forEach((cat) => {
-        const catFiles = grouped[cat.id].sort((a, b) =>
-          a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: "base" })
-        );
-        if (catFiles.length > 0) {
-          catFiles.forEach((file, idx) => {
-            const url = URL.createObjectURL(file);
-            localObjectUrls.push(url);
-            updated.push({
-              categoryId: cat.id,
-              categoryTitle: cat.title,
-              indexInCategory: idx + 1,
-              totalInCategory: catFiles.length,
-              fileName: file.name,
-              src: url,
-              expectedPath: `${cat.folder}/${file.name}`,
-              downloadName: file.name
-            });
-            matchedCount++;
-          });
-        }
-      });
-
-      if (matchedCount === 0) {
-        const fallbackDefaults = generateDefaultPhotos();
-        files.sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }));
-        files.slice(0, fallbackDefaults.length).forEach((file, idx) => {
-          const url = URL.createObjectURL(file);
-          localObjectUrls.push(url);
-          fallbackDefaults[idx].fileName = file.name;
-          fallbackDefaults[idx].src = url;
-          fallbackDefaults[idx].downloadName = file.name;
-          matchedCount++;
-        });
-        allPhotos = fallbackDefaults;
-      } else {
-        allPhotos = updated;
-      }
-
-      previewStatusText.textContent = `Pratinjau Lokal: ${matchedCount} foto terbaca dari folder kamu.`;
-      previewStatusBar.classList.add("visible");
-      renderFilters();
-      renderGallery();
-      window.scrollTo({ top: 0, behavior: "smooth" });
-    });
-
-    musicInput.addEventListener("change", (e) => {
-      const file = e.target.files[0];
-      if (!file) return;
-      if (previewMusicUrl) URL.revokeObjectURL(previewMusicUrl);
-      previewMusicUrl = URL.createObjectURL(file);
-      GALLERY_CONFIG.musicTitle = file.name.replace(/\.[^/.]+$/, "");
-      applyMusicSource();
-      tryPlayMusic(true);
-      showToast(`Memutar lagu: ${GALLERY_CONFIG.musicTitle}`);
-    });
-
-    resetPreviewBtn.addEventListener("click", async () => {
-      clearLocalUrls();
-      folderInput.value = "";
-      allPhotos = generateDefaultPhotos();
-      previewStatusBar.classList.remove("visible");
-      if (window.location.hostname.endsWith(".github.io")) {
-        await autoDetectFromGitHub();
-      }
-      renderFilters();
-      renderGallery();
-    });
 
     /**
      * Scroll Progress & Scroll-to-Top
